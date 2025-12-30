@@ -112,7 +112,7 @@ class NewObjectExpressionExecutor extends ExpressionsExecutor {
     execute(context, expression, pushError) {
         let args = [ ]
 
-        for(const expr of expression.argumentsExpressions) {
+        for(const expr of expression.elements) {
             args.push(executeExpression(context, expr, pushError))
         }
 
@@ -132,9 +132,13 @@ class FunctionExpressionExecutor extends ExpressionsExecutor {
         const info = getFunctionInfo(context, expression.name)
         let args = [ ]
 
-        for(const expr of expression.elements) {
+
+
+        for(const expr of expression.argumentsExpressions) {
             args.push(executeExpression(context, expr, pushError))
         }
+
+        console.log(info, expression.name)
 
         executeFunction(context, info.statements, args, pushError)
 
