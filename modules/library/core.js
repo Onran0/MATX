@@ -29,7 +29,7 @@ const libsPaths = [
 
 const EntitiesTypes = [ "functions", "fields" ]
 
-export function convertForExport(library) {
+function convertToDot(library) {
     let result = { }
 
     for(const entityType of EntitiesTypes) {
@@ -50,20 +50,20 @@ export function convertForExport(library) {
     return Object.freeze(result)
 }
 
-const Libraries = [ ]
+const libraries = [ ]
 
-export async function initialize() {
+async function initialize() {
     try {
         const modules = await Promise.all(
             libsPaths.map(path => import(path))
         )
 
-        modules.forEach(module => Libraries.push(module.default))
+        modules.forEach(module => libraries.push(convertToDot(module.default)))
     } catch (error) {
         console.error(error)
     }
 }
 
-export function getLibraries() {
-    return Object.freeze(Libraries)
-}
+await initialize()
+
+export const Libraries = Object.freeze(libraries)

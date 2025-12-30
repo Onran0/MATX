@@ -19,21 +19,19 @@
  ***/
 
 import Types from "../../constructions/types.js"
-import {convertForExport} from "../core.js";
 
-export default convertForExport(
-    {
-        name: "vec3",
-        functions: {
-            length: {
-                arguments: [
-                    { name: "vector", type: Types.VEC3 }
-                ],
-                result: Types.NUM,
-                jsFunction: function(vec) {
-                    return Math.sqrt(vec[0]**2 + vec[1]**2 + vec[2]**2);
-                }
+export default
+{
+    name: "vec3",
+    functions: {
+        length: {
+            arguments: [
+                { name: "vector", type: Types.VEC3 }
+            ],
+            result: Types.NUM,
+            jsFunction: function(vec) {
+                return Math.sqrt(vec[0]**2 + vec[1]**2 + vec[2]**2);
             }
         }
     }
-)
+}

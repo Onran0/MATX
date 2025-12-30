@@ -20,14 +20,11 @@
 
 import * as fs from 'fs';
 
-import {initialize as initializeLibraries} from "./library/core.js";
-
 import {parse} from "./parse/parser.js";
 import {analyze} from "./semantic/analyzer.js";
+import {interpret} from "./interpreter/interpreter.js";
 
-await initializeLibraries()
-
-export function translate(code) {
+function parserAnalyzerTest(code) {
     const [statements, errors] = parse(code);
 
     const [ context, semanticErrors ] = analyze(statements)
@@ -42,6 +39,18 @@ export function translate(code) {
             console.log(statement.statement.toString())
             console.log()
         }
+    } else {
+        for(const error of errors) {
+            console.log(error)
+        }
+    }
+}
+
+export function translate(code) {
+    const [result, errors] = interpret(code)
+
+    if(errors.length === 0) {
+        console.log(result)
     } else {
         for(const error of errors) {
             console.log(error)

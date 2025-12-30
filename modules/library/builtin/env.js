@@ -19,24 +19,22 @@
  ***/
 
 import Types from "../../constructions/types.js"
-import {convertForExport} from "../core.js";
 
-export default convertForExport(
-    {
-        name: "env",
-        fields: {
-            posX: Types.NUM, posY: Types.NUM, posZ: Types.NUM,
-            rotX: Types.NUM, rotY: Types.NUM, rotZ: Types.NUM,
+export default
+{
+    name: "env",
+    fields: {
+        posX: Types.NUM, posY: Types.NUM, posZ: Types.NUM,
+        rotX: Types.NUM, rotY: Types.NUM, rotZ: Types.NUM,
 
-            rightX: Types.NUM, rightY: Types.NUM, rightZ: Types.NUM,
-            forwX: Types.NUM, forwY: Types.NUM, forwZ: Types.NUM,
-            upX: Types.NUM, upY: Types.NUM, upZ: Types.NUM,
+        rightX: Types.NUM, rightY: Types.NUM, rightZ: Types.NUM,
+        forwX: Types.NUM, forwY: Types.NUM, forwZ: Types.NUM,
+        upX: Types.NUM, upY: Types.NUM, upZ: Types.NUM,
 
-            Bcount: Types.INT, Rmass: Types.NUM, Bmass: Types.NUM,
+        Bcount: Types.INT, Rmass: Types.NUM, Bmass: Types.NUM,
 
-            time: Types.NUM, Ltime: Types.NUM,
+        time: Types.NUM, Ltime: Types.NUM,
 
-            Lval: Types.NUM
-        }
+        Lval: Types.NUM
     }
-)
+}
