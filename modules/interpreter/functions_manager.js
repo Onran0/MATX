@@ -21,7 +21,24 @@
 export function getFunctionInfo(context, name) {
     if(context.env.functions[name] != null) {
         return context.env.functions[name];
-    } else if(context.parentContext != null) return getFunctionInfo(context.parentContext, name);
+    }
+
+    if(context.libraries != null) {
+        for(const library of context.libraries) {
+            if(library[name] != null) {
+                const func = library[name]
+
+                return {
+                    name: name,
+                    args: func.arguments,
+                    returnType: func.result,
+                    libFunc: true
+                }
+            }
+        }
+    }
+
+    if(context.parentContext != null) return getFunctionInfo(context.parentContext, name);
 }
 
 export function declareFunction(context, name, args, statements, returnType) {
@@ -29,6 +46,7 @@ export function declareFunction(context, name, args, statements, returnType) {
         name: name,
         args: args,
         statements: statements,
-        returnType: returnType
+        returnType: returnType,
+        libFunc: false
     })
 }
