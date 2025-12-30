@@ -207,11 +207,12 @@ export function analyze(ast, parentContext, pushError) {
         vars: { },
         functions: { },
         result: null,
-        parentContext: parentContext
+        parentContext: parentContext,
+        childContexts: [ ]
     }
 
     if(parentContext != null)
-        (parentContext.childContexts ??= [ ]).push(context)
+        parentContext.childContexts.push(context)
     else
         context.libraries = getLibraries()
 
