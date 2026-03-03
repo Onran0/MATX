@@ -18,7 +18,7 @@
 
  ***/
 
-import Types from "../../constructions/types.js";
+import Types, {checkTypesCompat} from "../../constructions/types.js";
 
 import * as int from "./int.js"
 import * as num from "./num.js"
@@ -60,9 +60,10 @@ export function evalConstructor(type, args) {
     }
 
     for(const ctor of TypesEvals[type].ConstructorsTable) {
+
         if(
             ctor.args.length === argsTypes.length &&
-            ctor.args.every((val, index) => val === argsTypes[index])
+            ctor.args.every((val, index) => checkTypesCompat(val, argsTypes[index]))
         ) {
             return ctor.eval(...argsValues)
         }
