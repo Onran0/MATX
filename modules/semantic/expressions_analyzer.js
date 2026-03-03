@@ -18,7 +18,7 @@
 
  ***/
 
-import Types, {isType} from "../constructions/types.js"
+import Types, {isType,checkTypesCompat} from "../constructions/types.js"
 import {isOperator, RegularOperators} from "../constructions/operators.js"
 
 import * as expressions from "../constructions/expressions.js"
@@ -168,13 +168,7 @@ class FunctionExpressionAnalyzer extends ExpressionAnalyzer {
                 (arg, index) => {
                     const argType = arg.type
 
-                    if(
-                        argType !== types[index] &&
-                        (
-                            argType === Types.INT && types[index] === Types.NUM ||
-                            argType === Types.NUM && types[index] === Types.INT
-                        )
-                    ) {
+                    if(!checkTypesCompat(argType, types[index])) {
                         match = false
                         return false
                     }
@@ -277,6 +271,4 @@ export function analyzeExpression(context, expression, pushError, statement) {
     if(analyzer != null) {
         return analyzer.analyze(expression, context, pushError)
     } else pushError(expression, "can't analyze expression of this type")
-
-    console.log(123123, expression)
 }

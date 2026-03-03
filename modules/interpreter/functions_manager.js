@@ -32,6 +32,7 @@ export function getFunctionInfo(context, name) {
                     name: name,
                     args: func.arguments,
                     returnType: func.result,
+                    executor: func.jsFunction,
                     libFunc: true
                 }
             }

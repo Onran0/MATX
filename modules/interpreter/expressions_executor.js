@@ -132,20 +132,16 @@ class FunctionExpressionExecutor extends ExpressionsExecutor {
         const info = getFunctionInfo(context, expression.name)
         let args = [ ]
 
-
-
         for(const expr of expression.argumentsExpressions) {
             args.push(executeExpression(context, expr, pushError))
         }
 
-        console.log(info, expression.name)
-
-        executeFunction(context, info.statements, args, pushError)
-
-        return {
-            type: info.name,
-            value: info.name
-        }
+        if(info.libFunc) {
+            return {
+                type: info.returnType,
+                value: info.executor(...args.map(arg => arg.value))
+            }
+        } else return executeFunction(context, info.statements, args, pushError)
     }
 }
 
@@ -156,9 +152,13 @@ class IndexExpressionExecutor extends ExpressionsExecutor {
 
     execute(context, expression, pushError) {
         const target = executeExpression(context, expression.target, pushError)
+
         const index = executeExpression(context, expression.index, pushError).value
 
-        if(index > IndexableTypesSize[target.type]) {
+        if(isNaN(index)) {
+            pushError(expression, `index is NaN`)
+            return
+        } else if(index > IndexableTypesSize[target.type]) {
             pushError(expression, `index '${index}' is greater than length of type '${target.type}' (${IndexableTypesSize[target.type]})`)
             return
         } else if(index < 1) {
@@ -168,7 +168,7 @@ class IndexExpressionExecutor extends ExpressionsExecutor {
 
         return {
             type: IndexableTypesTable[target.type],
-            value: target.value[index]
+            value: target.value[index - 1]
         }
     }
 }
@@ -229,7 +229,7 @@ export function executeExpression(context, expression, pushError, statement) {
     if(statement != null) {
         const oldPushError = pushError
 
-        pushError = function(msg) {
+        pushError = function(expression, msg) {
             oldPushError(statement, msg)
         }
     }

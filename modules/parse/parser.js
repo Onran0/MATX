@@ -369,13 +369,10 @@ class VariableAssignParser extends ParserTemplate {
                 return
             }
 
-            console.log(indexExpressionTokens)
-
             indexExpression = parseExpression(indexExpressionTokens, pushError)
         } else operatorIndex = 1
 
         if(buffer[operatorIndex] == null) {
-            console.log(operatorIndex)
             pushError(buffer[operatorIndex - 1], `operator expected`)
             return
         } else if(!AssignOperators.includes(buffer[operatorIndex])) {

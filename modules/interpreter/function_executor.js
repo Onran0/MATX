@@ -55,7 +55,7 @@ class VariableDeclarationExecutor extends FunctionExecutor {
     }
 
     execute(context, statement, pushError) {
-        setupVar(statement.statement.name, statement.statement.type, executeExpression(context, statement.statement.expression, pushError, statement).value)
+        setupVar(context, statement.statement.name, statement.statement.type, executeExpression(context, statement.statement.expression, pushError, statement).value)
     }
 }
 
@@ -66,7 +66,7 @@ class FunctionDeclarationExecutor extends FunctionExecutor {
 
     execute(context, statement, pushError) {
         declareFunction(
-            context, statement.statement.name, statement.statement.args, statement.statements,
+            context, statement.statement.name, statement.statement.args, statement.statement.statements,
             getContextOfStatement(context, statement).result
         )
     }

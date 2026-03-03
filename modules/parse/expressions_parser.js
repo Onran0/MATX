@@ -190,7 +190,7 @@ class ExpressionsParser {
         while (this.#getPrecedence(this.#currentToken()) >= minPrecedence) {
             const operatorToken = this.#consume()
 
-            if(!isOperator(operatorToken)) {
+            if(!isOperator(operatorToken.type)) {
                 pushError(current, `undefined operator '${operatorToken.type}'`)
                 return null
             }
