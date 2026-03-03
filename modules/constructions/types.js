@@ -35,3 +35,7 @@ const Values = Object.values(Types)
 export default Types
 
 export function isType(val) { return Values.includes(val) }
+
+export function checkTypesCompat(expected, given) {
+    return expected === given || (expected === Types.NUM && given === Types.INT)
+}
