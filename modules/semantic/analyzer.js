@@ -18,13 +18,13 @@
 
  ***/
 
-import Types, {isType} from "../constructions/types.js"
+import Types, {isType,checkTypesCompat} from "../constructions/types.js"
 
 import * as expressions from "../constructions/expressions.js"
 import * as statements from "../constructions/statements.js";
 import {analyzeExpression} from "./expressions_analyzer.js";
 import {BinaryTable} from "./types_meta.js";
-import {getLibraries} from "../library/core.js";
+import {Libraries} from "../library/core.js";
 
 class AnalyzerTemplate {
     #statementType
@@ -49,8 +49,13 @@ class VariableDeclarationAnalyzer extends AnalyzerTemplate {
 
     analyze(statement, context, pushError) {
         if(checkEntityDef(context, statement, statement.statement.name, pushError)) {
-            if(statement.statement.expression)
-                analyzeExpression(context, statement.statement.expression, pushError, statement)
+            if(statement.statement.expression) {
+                const expType = analyzeExpression(context, statement.statement.expression, pushError, statement)
+
+                if(!checkTypesCompat(statement.statement.type, expType)) {
+                    pushError(statement, `expected type '${statement.statement.type}' but got '${expType}'`)
+                }
+            }
 
             checkTypeDef(context, statement, statement.statement.type, pushError)
 
@@ -68,6 +73,14 @@ class FunctionDeclarationAnalyzer extends AnalyzerTemplate {
         if(checkEntityDef(context, statement.statement.name, pushError)) {
             let definedArgsTable = [ ]
 
+            let functionContext = {
+                vars: { },
+                functions: { },
+                result: null,
+                parentContext: context,
+                childContexts: [ ]
+            }
+
             for(const arg of statement.statement.args) {
                 if(definedArgsTable.includes(arg.name)) {
                     pushError(statement, `argument '${arg.name}' is already defined`)
@@ -75,20 +88,28 @@ class FunctionDeclarationAnalyzer extends AnalyzerTemplate {
 
                 checkTypeDef(context, statement, arg.type, pushError)
 
+                setEntityProperty(context, "vars", arg.name, "type", arg.type);
+
                 definedArgsTable.push({ name: arg.name, type: arg.type })
             }
 
-            const [ functionContext ] = analyze(statement.statement.statements, context, pushError)
-
             functionContext.insideFunction = statement.statement.name
-            functionContext.arguments = definedArgsTable
+            functionContext["arguments"] = definedArgsTable
             functionContext.statementRef = statement
+
+            analyze(
+                statement.statement.statements,
+                context, pushError, functionContext
+            )
 
             if(functionContext.result == null) {
                 pushError(statement, "function must have a return")
             }
 
             setEntityProperty(context, "functions", statement.statement.name, "type", functionContext.result);
+            setEntityProperty(context, "functions", statement.statement.name, "arguments", definedArgsTable);
+
+
         }
     }
 }
@@ -129,6 +150,14 @@ class VariableAssignAnalyzer extends AnalyzerTemplate {
     analyze(statement, context, pushError) {
 
     }
+}
+
+class CommentAnalyzer extends AnalyzerTemplate {
+    constructor() {
+        super(statements.Comment)
+    }
+
+    analyze(statement, context, pushError) { }
 }
 
 const entitiesTypes = Object.freeze({
@@ -196,14 +225,15 @@ function getAnalyzers() {
         func_decl_analyzer: new FunctionDeclarationAnalyzer(),
         return_analyzer: new ReturnAnalyzer(),
         block_analyzer: new BlockAnalyzer(),
-        var_assign_analyzer: new VariableAssignAnalyzer()
+        var_assign_analyzer: new VariableAssignAnalyzer(),
+        comment_analyzer: new CommentAnalyzer()
     })
 }
 
-export function analyze(ast, parentContext, pushError) {
+export function analyze(ast, parentContext, pushError, context) {
     const analyzers = getAnalyzers()
 
-    let context = {
+    context ??= {
         vars: { },
         functions: { },
         result: null,
@@ -214,7 +244,7 @@ export function analyze(ast, parentContext, pushError) {
     if(parentContext != null)
         parentContext.childContexts.push(context)
     else
-        context.libraries = getLibraries()
+        context.libraries = Libraries
 
     let errors = [ ]
 
@@ -243,13 +273,7 @@ export function analyze(ast, parentContext, pushError) {
 
     let rawReplace = false
 
-    if(
-        context.result == null &&
-        (context.statementRef == null || context.statementRef instanceof statements.FunctionDeclaration)
-    ) {
-        pushError(ast[ast.length - 1], "root / function context must have a return")
-        rawReplace = true
-    } else if(parentContext == null &&
+    if(parentContext == null &&
         context.result !== Types.NUM &&
         context.result !== Types.INT)
     {
