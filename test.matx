@@ -1,7 +1,9 @@
-fun test(a: int, b: num, c: vec2, d: bool) {
-    return vec3(1, 2, 3);
+fun test(x: num, min: num, max: num) {
+    return int(x < min) * min + int(x > max) * max;
 }
 
-int test2 = vec3.length(vec3(3, 4, 3));
+# num test2 = vec3.length(vec3(5.2, 12, 3));
 
-return vec3(3, 4, 3)[test2];
+# return vec3(3, 4, 3)[int(test2)];
+
+return int(test(2, 3, 4));
